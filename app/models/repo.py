@@ -17,6 +17,8 @@ Repo model.
 
 from datetime import datetime
 from .. import db
+from . import Issue
+from . import PullRequest
 from . import Subscription
 
 
@@ -48,44 +50,28 @@ class Repo(db.Model):
         return self.issues.count() + self.pull_requests.count()
 
     def number_of_issues_by_board_id(self, board_id):
-        return len(list(
-            filter(lambda x: x.trello_board_id == board_id, self.issues)
-        ))
+        return self.issues.filter_by(trello_board_id=board_id).count()
 
     def number_of_pull_requests_by_board_id(self, board_id):
-        return len(list(
-            filter(lambda x: x.trello_board_id == board_id, self.pull_requests)
-        ))
+        return self.pull_requests.filter_by(trello_board_id=board_id).count()
 
     def number_of_issues_by_project_key(self, project_key):
-        return len(list(
-            filter(lambda x: x.jira_project_key == project_key, self.issues)
-        ))
+        return self.issues.filter_by(jira_project_key=project_key).count()
 
     def number_of_pull_requests_by_project_key(self, project_key):
-        return len(list(
-            filter(lambda x: x.jira_project_key == project_key, self.pull_requests)
-        ))
+        return self.pull_requests.filter_by(jira_project_key=project_key).count()
 
     def number_of_issue_cards(self):
-        return len(list(
-            filter(lambda x: bool(x.trello_card_id), self.issues)
-        ))
+        return self.issues.filter(Issue.trello_card_id.isnot(None)).count()
 
     def number_of_pull_request_cards(self):
-        return len(list(
-            filter(lambda x: bool(x.trello_card_id), self.pull_requests)
-        ))
+        return self.pull_requests.filter(PullRequest.trello_card_id.isnot(None)).count()
 
     def number_of_issue_jira_issues(self):
-        return len(list(
-            filter(lambda x: bool(x.jira_issue_key), self.issues)
-        ))
+        return self.issues.filter(Issue.jira_issue_key.isnot(None)).count()
 
     def number_of_pull_request_jira_issues(self):
-        return len(list(
-            filter(lambda x: bool(x.jira_issue_key), self.pull_requests)
-        ))
+        return self.pull_requests.filter(PullRequest.jira_issue_key.isnot(None)).count()
 
     def to_json(self):
         return {
